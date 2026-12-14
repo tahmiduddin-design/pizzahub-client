@@ -1,21 +1,20 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { MongoClient } from "mongodb";
+import clientPromise from "@/lib/mongodb"; // তোমার mongodb ফাইলের path অনুযায়ী
 
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db("pizzaHubDB");
+const db = (await clientPromise).db();
+const rawAuthUrl = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_BETTER_AUTH_URL || "";
+const authBaseURL = rawAuthUrl.startsWith("http")
+  ? rawAuthUrl.replace(/\/+$/, "")
+  : "https://pizzahub-client-blush.vercel.app";
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  baseURL: authBaseURL,
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
-  emailAndPassword: {
-    enabled: true,
-  },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-    },
-  },
+  emailAndPassword: { enabled: true },
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://pizzahub-client-blush.vercel.app",
+  ],
 });
