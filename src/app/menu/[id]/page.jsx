@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
+const serverBase = (process.env.NEXT_PUBLIC_SERVER_URL || "").replace(/\/+$/, "");
+
 export default function ItemDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -25,14 +27,20 @@ export default function ItemDetailsPage() {
       return;
     }
 
+    if (!serverBase) {
+      setErrorMsg("Server URL missing");
+      setLoading(false);
+      return;
+    }
+
     const loadData = async () => {
       setLoading(true);
       try {
         const [meRes, itemRes] = await Promise.all([
-          fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/users/me`, {
+          fetch(`${serverBase}/users/me`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/menu/${id}`, {
+          fetch(`${serverBase}/menu/${id}`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
@@ -72,7 +80,7 @@ export default function ItemDetailsPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/orders`, {
+      const res = await fetch(`${serverBase}/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -97,7 +105,7 @@ export default function ItemDetailsPage() {
       setDeliveryDate("");
       setDeliveryAddress("");
       setMessage("");
-      router.push("/dashboard/customer");
+      router.push("/dashboard/my-orders"); // তোমার কাস্টমার অর্ডার পেজের পাথ অনুযায়ী রাখো
     } catch {
       toast.error("Error placing order");
     } finally {
@@ -128,7 +136,6 @@ export default function ItemDetailsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-2 gap-10">
-      {/* Left: Images & Info */}
       <div>
         <img
           src={images[selectedImage] || images[0]}
@@ -178,7 +185,6 @@ export default function ItemDetailsPage() {
         </div>
       </div>
 
-      {/* Right: Order Box */}
       <div className="bg-white p-6 rounded-2xl border border-orange-200 h-fit shadow-sm">
         <h2 className="text-2xl font-bold text-[#1F140E] mb-4">Place Your Order</h2>
 
