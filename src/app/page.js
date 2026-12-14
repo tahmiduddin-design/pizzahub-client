@@ -20,7 +20,8 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/menu?featured=true`)
+    const baseUrl = (process.env.NEXT_PUBLIC_SERVER_URL || "").replace(/\/+$/, "");
+    fetch(`${baseUrl}/menu?featured=true`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setFeatured(data);
