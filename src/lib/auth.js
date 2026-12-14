@@ -7,12 +7,10 @@ const FALLBACK_URL = "https://pizzahub-client-blush.vercel.app";
 function getSafeAuthURL() {
   const raw =
     process.env.BETTER_AUTH_URL ||
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
     FALLBACK_URL;
 
   try {
-    const parsed = new URL(raw.trim());
-    return parsed.origin;
+    return new URL(raw.trim()).origin;
   } catch {
     return FALLBACK_URL;
   }
@@ -25,11 +23,15 @@ async function getDb() {
 
 export const auth = betterAuth({
   database: mongodbAdapter(await getDb()),
+
   baseURL: getSafeAuthURL(),
-  secret: process.env.BETTER_AUTH_SECRET || "temp-build-secret-change-in-env",
+
+  secret: process.env.BETTER_AUTH_SECRET,
+
   emailAndPassword: {
     enabled: true,
   },
+
   trustedOrigins: [
     "http://localhost:3000",
     "https://pizzahub-client-blush.vercel.app",
