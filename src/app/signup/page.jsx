@@ -22,20 +22,32 @@ export default function SignUpPage() {
     return null;
   };
 
+  const handleRoleChange = (nextRole) => {
+    setRole(nextRole);
+    if (nextRole !== "vendor") {
+      setBusinessName("");
+    }
+  };
+
   const handleSignUp = async (e) => {
     e.preventDefault();
     const passError = validatePassword(password);
     if (passError) return toast.error(passError);
+
+    const trimmedBusinessName = role === "vendor" ? businessName.trim() : "";
+    if (role === "vendor" && !trimmedBusinessName) {
+      return toast.error("Please enter your restaurant / business name");
+    }
 
     const serverUrl = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:5000").replace(/\/+$/, "");
 
     setLoading(true);
     try {
       const { error } = await authClient.signUp.email({
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
-        image: image || undefined,
+        image: image.trim() || undefined,
       });
 
       if (error) {
@@ -46,27 +58,35 @@ export default function SignUpPage() {
       const userRes = await fetch(`${serverUrl}/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, image, role, businessName }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          image: image.trim() || "",
+          role,
+          businessName: trimmedBusinessName,
+        }),
       });
 
       if (!userRes.ok) {
         const errData = await userRes.json().catch(() => ({}));
-        throw new Error(errData.message || "Failed to save user profile");
+        throw new Error(errData.message || "Account created, but saving profile failed. Try signing in.");
       }
 
       const jwtRes = await fetch(`${serverUrl}/jwt`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       });
 
       if (!jwtRes.ok) {
         const errData = await jwtRes.json().catch(() => ({}));
-        throw new Error(errData.message || "Failed to generate token");
+        throw new Error(errData.message || "Account created, but token generation failed. Try signing in.");
       }
 
       const jwtData = await jwtRes.json();
-      localStorage.setItem("ph_token", jwtData.token);
+      if (jwtData.token) {
+        localStorage.setItem("ph_token", jwtData.token);
+      }
       window.dispatchEvent(new Event("authChange"));
 
       toast.success("Account created successfully!");
@@ -144,7 +164,7 @@ export default function SignUpPage() {
           <label className="block text-sm font-medium mb-1">Account Role</label>
           <select
             value={role}
-            onChange={(e) => setRole(e.target.value)}
+            onChange={(e) => handleRoleChange(e.target.value)}
             className="w-full border rounded-lg px-3 py-2 bg-white"
           >
             <option value="customer">Customer</option>
@@ -176,6 +196,7 @@ export default function SignUpPage() {
       </form>
 
       <button
+        type="button"
         onClick={handleGoogleSignIn}
         className="w-full mt-4 border border-orange-300 py-2.5 rounded-lg font-medium hover:bg-orange-50 transition"
       >
