@@ -1,21 +1,25 @@
 import { createAuthClient } from "better-auth/react";
 
-const FALLBACK_URL = "https://pizzahub-client-blush.vercel.app";
+const FALLBACK_ORIGIN = "https://pizzahub-client-blush.vercel.app";
 
-function getSafeBaseURL() {
-  const candidate =
+function getBaseURL() {
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return `${window.location.origin}/api/auth`;
+  }
+
+  const raw =
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
     process.env.NEXT_PUBLIC_SERVER_URL ||
-    FALLBACK_URL;
+    FALLBACK_ORIGIN;
 
   try {
-    const parsed = new URL(candidate.trim());
-    return parsed.origin;
+    const cleanOrigin = new URL(raw.trim()).origin;
+    return `${cleanOrigin}/api/auth`;
   } catch {
-    return FALLBACK_URL;
+    return `${FALLBACK_ORIGIN}/api/auth`;
   }
 }
 
 export const authClient = createAuthClient({
-  baseURL: getSafeBaseURL(),
+  baseURL: getBaseURL(),
 });
