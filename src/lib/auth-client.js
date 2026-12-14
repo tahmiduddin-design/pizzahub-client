@@ -9,7 +9,7 @@ function getBaseURL() {
 
   const raw =
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
-    process.env.NEXT_PUBLIC_SERVER_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
     FALLBACK_ORIGIN;
 
   try {

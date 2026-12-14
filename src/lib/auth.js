@@ -33,7 +33,8 @@ export const auth = betterAuth({
   },
 
   trustedOrigins: [
-    "http://localhost:3000",
-    "https://pizzahub-client-blush.vercel.app",
-  ],
+  "http://localhost:3000",
+  "https://pizzahub-client-blush.vercel.app",
+  "https://pizzahub-client-git-main-hello-game.vercel.app",
+],
 });
